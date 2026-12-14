@@ -56,7 +56,7 @@ class DownloadController extends Controller
         return (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) ? $value : null;
     }
 
-    /** Susun query dari filter di URL (dipakai tabel, grafik, dan export CSV). */
+    //mengambil dan memfilter data prediksi
     private function buildQuery(Request $request): Builder
     {
         $query = Prediction::with('location');
@@ -100,6 +100,7 @@ class DownloadController extends Controller
 
         return $query;
     }
+    //end
 
     /** Ubah 1 baris database menjadi array yang dipakai view. */
     private function toRow(Prediction $p, int $no): array
@@ -225,7 +226,7 @@ class DownloadController extends Controller
 
         $date = $anchor->record_date;
 
-        // ---- 24 jam ----
+        // mengambil data dari tidaldata untuk grafik 24 jam
         $hourly = TidalData::where('location_id', $anchor->location_id)
             ->whereDate('record_date', $date->toDateString())
             ->orderBy('hour')
@@ -247,7 +248,7 @@ class DownloadController extends Controller
                 }
                 if ($low === null || $p['v'] < $low['v']) {
                     $low = $p;
-                }
+                } 
             }
         } else {
             $tHigh = $this->timeToHours($anchor->high_tide_time);
@@ -304,8 +305,7 @@ class DownloadController extends Controller
         ];
     }
 
-    // ------------------------------------------------------------------
-
+    // mengirim tabel dan grafik ke halaman downloadad
     public function index(Request $request)
     {
         $query = $this->buildQuery($request);
@@ -332,11 +332,12 @@ class DownloadController extends Controller
             'totalPages' => $totalPages,
             'totalRows'  => $totalRows,
             'perPage'    => $perPage,
-            'filters'    => $request->only(['lokasi', 'tanggal_mulai', 'tanggal_akhir', 'urutkan', 'status', 'zona', 'datum']),
+            'filters'    => $request->only(['lokasi', 'tanggal_mulai', 'tanggal_akhir', 'urutkan', 'status', 'zona']),
         ]);
     }
+    //end
 
-    /** Export seluruh data yang sedang difilter (bukan cuma 1 halaman) sebagai CSV. */
+    // Export seluruh data dalam csv
     public function export(Request $request): StreamedResponse
     {
         $items    = $this->buildQuery($request)->get();

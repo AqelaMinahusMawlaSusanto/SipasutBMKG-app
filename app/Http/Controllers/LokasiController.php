@@ -50,6 +50,7 @@ class LokasiController extends Controller
                 $statusLabel = 'Normal';
                 $sensorUpdate = now()->format('d F Y, H:i') . ' WIB';
             }
+            //end
 
             // Image fallback per lokasi
             $image = match ($slug) {

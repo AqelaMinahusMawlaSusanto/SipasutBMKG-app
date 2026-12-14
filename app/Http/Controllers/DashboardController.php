@@ -42,8 +42,7 @@ class DashboardController extends Controller
         foreach ($dbLocations as $loc) {
             $slug = self::slugifyLocation($loc);
 
-            // Grafik dibangun dari data lokasi ini (per jam, atau perkiraan dari
-            // prediksi harian). Kalau tidak ada data sama sekali, grafiknya kosong.
+            // Grafik dibangun Kalau tidak ada data sama sekali, grafiknya kosong.
             $chart = TideChart::forLocation($loc);
 
             // Prediksi yang dipakai untuk kartu/status = prediksi pada TANGGAL YANG SAMA
@@ -165,7 +164,7 @@ class DashboardController extends Controller
                     'time'  => $nextHighTime,
                 ],
             ];
-        }
+        } 
 
         return $result;
     }

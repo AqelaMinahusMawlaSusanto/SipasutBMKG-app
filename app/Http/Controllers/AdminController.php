@@ -32,14 +32,14 @@ class AdminController extends Controller
         return view('admin.dashboard', compact('totalStasiun', 'totalData', 'totalPeringatan'));
     }
 
-    // ==========================================
+    
     // 1. KELOLA DATA PASANG SURUT (PREDIKSI & UPLOAD)
-    // ==========================================
+    
     public function kelolaData(Request $request)
     {
         $locations = Location::where('is_active', true)->get();
 
-        // 1. Query Data Prediksi Pasang Surut
+        // mengambil Data Prediksi Pasang Surut
         $query = Prediction::with('location');
 
         if ($request->filled('location_id')) {
@@ -69,6 +69,7 @@ class AdminController extends Controller
         }
 
         $predictions = $query->paginate(10)->withQueryString();
+        // end kelola data
 
         // 2. 4 Kartu Statistik (Sesuai Desain Figma)
         $totalData = Prediction::count();
@@ -82,7 +83,7 @@ class AdminController extends Controller
         $latestRecord = Prediction::latest('updated_at')->first();
         $updateTerakhir = $latestRecord ? $latestRecord->updated_at->format('H.i \W\I\B') : '09.00 WIB';
 
-        // 3. Riwayat Upload Berkas (Opsional / Terintegrasi)
+        //mengambil 5 Riwayat Upload Berkas DATAUPLOAD
         $uploads = DataUpload::with(['location', 'uploader'])->latest()->take(5)->get();
 
         return view('admin.kelola-data', compact(
@@ -279,9 +280,11 @@ class AdminController extends Controller
 
         TidalData::insert($rows);
     }
-
+    
+    // upload pdf
     public function storeDataUpload(Request $request)
     {
+        //validasi input data
         $request->validate([
             'location_id' => 'required|exists:locations,id',
             'period_month' => 'nullable|integer|between:1,12',
@@ -329,7 +332,7 @@ class AdminController extends Controller
                 'status' => 'processing',
             ]);
 
-            // Call Python parser
+            // memanggil phyton untuk membaca file pdf
             $parseResult = $this->runPythonParser($fullLocalPath, $location->code, $month, $year);
 
             if (!empty($parseResult['error'])) {
@@ -410,6 +413,7 @@ class AdminController extends Controller
 
         return back()->with('success', "Berhasil mengimpor {$totalPredCount} data prediksi pasang surut dari {$successCount} berkas!");
     }
+// end upload data pdf
 
     public function deleteDataUpload($id)
     {
@@ -570,7 +574,7 @@ class AdminController extends Controller
     }
 
     // ==========================================
-    // 2. KELOLA LOKASI (CRUD Titik Monitoring Pantai)
+    // KELOLA LOKASI menampilkan, mencari, memfiltter, dan menghitung statistik lokasi
     // ==========================================
     public function kelolaLokasi(Request $request)
     {
@@ -610,6 +614,7 @@ class AdminController extends Controller
         ));
     }
 
+    //menambahkan lokasi baru
     public function storeLocation(Request $request)
     {
         $validated = $request->validate([
@@ -633,6 +638,7 @@ class AdminController extends Controller
         return redirect()->route('admin.lokasi')->with('success', 'Titik monitoring pantai berhasil ditambahkan!');
     }
 
+    //mengubah data lokasi
     public function updateLocation(Request $request, $id)
     {
         $location = Location::findOrFail($id);
@@ -657,6 +663,7 @@ class AdminController extends Controller
         return redirect()->route('admin.lokasi')->with('success', 'Data titik monitoring berhasil diperbarui!');
     }
 
+    // menghapus data lokasi
     public function deleteLocation($id)
     {
         $location = Location::findOrFail($id);
@@ -671,8 +678,10 @@ class AdminController extends Controller
     }
 
     // ==========================================
-    // 3. KELOLA PROFIL (Edit Admin Profile)
+    // KELOLA PROFIL (Edit Admin Profile)
     // ==========================================
+
+    //menampilkan profil, total upload
     public function kelolaProfil()
     {
         $admin = Auth::user();
@@ -682,6 +691,7 @@ class AdminController extends Controller
         return view('admin.kelola-profil', compact('admin', 'totalUploads', 'recentLogs'));
     }
 
+    //mengubah nama, email, nomor hp
     public function updateProfil(Request $request)
     {
         /** @var User $admin */
@@ -716,7 +726,7 @@ class AdminController extends Controller
     }
 
     // ==========================================
-    // 4. KELOLA NOTIF (Alerts & Warnings)
+    // 4. KELOLA NOTIF mengatur informasi dan peringatan
     // ==========================================
     public function kelolaNotif(Request $request)
     {
@@ -795,6 +805,7 @@ class AdminController extends Controller
         ));
     }
 
+    //membuat notifikasi baru
     public function storeNotif(Request $request)
     {
         $validated = $request->validate([
@@ -860,6 +871,7 @@ class AdminController extends Controller
         return redirect()->route('admin.notif')->with('success', 'Notifikasi berhasil diperbarui!');
     }
 
+    //aktifkan atau nonaktifkan notifikasi
     public function toggleNotif($id)
     {
         $notif = Notification::findOrFail($id);
@@ -883,7 +895,7 @@ class AdminController extends Controller
     }
 
     // ==========================================
-    // 5. LOGIN AKTIVITAS (Audit Log)
+    // 5. LOGIN AKTIVITAS mencatat aktivitas pengguna
     // ==========================================
     public function loginAktivitas(Request $request)
     {

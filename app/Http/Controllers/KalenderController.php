@@ -43,6 +43,7 @@ class KalenderController extends Controller
             return response()->json([]);
         }
 
+        //mengambil data prediksi sesuai bulan dan tahun lalu dikirimkan dalam json
         $rows = Prediction::where('location_id', $lokasi->id)
             ->whereYear('record_date', $request->tahun)
             ->whereMonth('record_date', $request->bulan)
@@ -58,7 +59,8 @@ class KalenderController extends Controller
                 'status'        => $row->status,
             ];
         }
-
+        //end 
+        
         return response()->json($hasil);
     }
 

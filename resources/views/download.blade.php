@@ -76,13 +76,6 @@
                         <option value="wib" selected>WIB (UTC+7)</option>
                     </select>
                 </div>
-
-                <div class="filter-field">
-                    <label for="datum">Datum</label>
-                    <select name="datum" id="datum">
-                        <option value="msl" selected>MSL</option>
-                    </select>
-                </div>
             </div>
 
             <div class="filter-actions">
